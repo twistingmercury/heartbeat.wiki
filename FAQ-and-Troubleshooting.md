@@ -66,14 +66,14 @@ A check that panics also shows `Critical`, with the message
 
 With no descriptors there is nothing that can fail, so the overall status is
 `OK` and the response is a 200 with no `dependencies` key. Before 1.2.0 it was
-`NotSet`. This is what makes a dependency-free handler suitable for
-liveness. See
+`NotSet`. For how this is used in probes, see
+[Kubernetes Probes](Kubernetes-Probes). See
 [A service with no dependencies is `OK`](Status-and-Response-Format#a-service-with-no-dependencies-is-ok).
 
 ### Why does `Warning` return 200?
 
-`Warning` means degraded but operational, and 200 keeps an orchestrator
-routing traffic to the instance. Only `Critical` returns 503. If an instance
+`Warning` means degraded but operational, so it returns 200. Only `Critical`
+returns 503. If an instance
 should be taken out of service, return `Critical` from the check. See
 [Statuses](Status-and-Response-Format#statuses).
 
@@ -112,7 +112,8 @@ your slowest `Timeout`. See
 When the caller disconnects or its context ends before the checks finish,
 `Handler` returns 503 with no body. Nothing is written because nobody is
 listening. The checks are not cancelled by this: concurrent requests share one
-run, so the run continues for other waiting requests, and each check is still
+run, so the run continues to completion whether or not anyone is still
+waiting, and each check is still
 bounded by its own `Timeout`. See
 [When the request is cancelled](Status-and-Response-Format#when-the-request-is-cancelled)
 and [Architecture](Architecture#concurrent-requests-share-one-run).

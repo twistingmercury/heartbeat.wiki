@@ -69,7 +69,8 @@ unchanged too:
   [Status and Response Format](Status-and-Response-Format).
 - Every other JSON key keeps its name.
 - `DependencyDescriptor` keeps its fields (`Name`, `Type`, `Connection`,
-  `HandlerFunc`, `CheckFunc`, `Timeout`, `SlowThreshold`). See
+  `HandlerFunc`, `Timeout`). `CheckFunc` and `SlowThreshold` are new in
+  1.2.0. See
   [Dependency Checks](Dependency-Checks).
 
 ## Coming from 1.0 or 1.1: behavior changes in 1.2.0
@@ -81,7 +82,7 @@ against your service.
 | Change in 1.2.0 | What it means for you | Details |
 | --- | --- | --- |
 | Fail closed | A custom check that returns `NotSet` or an unknown status is now reported `Critical` (503). Before, it could slip through. Set `Status` on every code path. | [Unset and unknown statuses](Status-and-Response-Format#unset-and-unknown-statuses-fail-closed) |
-| No dependencies is `OK` | A service with no dependencies reports `OK` instead of `NotSet`. This is how a [liveness endpoint](Kubernetes-Probes#liveness-do-not-depend-on-dependencies) can have nothing to fail. | [No dependencies](Status-and-Response-Format#a-service-with-no-dependencies-is-ok) |
+| No dependencies is `OK` | A service with no dependencies reports `OK` instead of `NotSet`. See [Kubernetes Probes](Kubernetes-Probes) for how this is used. | [No dependencies](Status-and-Response-Format#a-service-with-no-dependencies-is-ok) |
 | Panic at startup | `Handler` panics when a descriptor cannot be checked: no check and no `Connection`, an invalid or non-HTTP URL, or a negative duration. A config that previously ran as a permanent `Critical` now stops the service at startup. This is by design. | [Descriptors that panic](Dependency-Checks#descriptors-that-panic-at-startup) |
 | Shared runs | Concurrent requests share one run of the checks, so a burst of probes calls each dependency once. | [Architecture](Architecture#concurrent-requests-share-one-run) |
 | Cancelled request | A request cancelled by the client returns 503 with no body instead of waiting for the checks. | [When the request is cancelled](Status-and-Response-Format#when-the-request-is-cancelled) |
@@ -102,14 +103,15 @@ The 1.2.0 entry also lists these changes:
 - **`request_duration_ms` for custom checks.** Custom checks now report it.
   A check that leaves it at zero gets the measured time.
 - **`CheckDependencies`.** It was exported in 1.0.1, removed in 1.1.0, and is
-  exported again and documented as of 1.2.0. The 1.2.0 entry says the
-  1.1.0 removal note was incorrect, so on 1.2.0 and later you can call it.
+  exported again and documented as of 1.2.0. Per the CHANGELOG, the
+  earlier 1.1.0 removal note was incorrect; on 1.2.0 and later you can call it.
   See [Building your own response](Dependency-Checks#building-your-own-response).
 
-Versions 1.0.1, 1.1.1 and 1.1.2 changed only build tooling, dependency
-versions and (for 1.0.1) the release process, so they add nothing you need
-to act on. The 1.1.0 entry also bumped Gin to 1.12.0 within v1, which no
-longer applies on v2.
+Versions 1.1.1 and 1.1.2 changed only build tooling and dependency
+versions, so they add nothing you need to act on. Version 1.0.1 added
+`CheckDependencies` (above) and changed how releases are published. The
+1.1.0 entry also bumped Gin to 1.12.0 within v1, which no longer applies
+on v2.
 
 ## Upgrade checklist
 
