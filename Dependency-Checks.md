@@ -33,7 +33,10 @@ If you set more than one, the earlier one wins and the rest are ignored.
 `HandlerFunc` takes no context, so it cannot be told to stop. When it hangs,
 heartbeat reports a timeout at the deadline, but the goroutine running your
 function stays alive until it returns. Use `CheckFunc` instead; the context it
-receives is cancelled when the timeout expires or the caller goes away.
+receives is cancelled when the dependency's timeout expires or, if you call
+`CheckDependencies` directly, when the context you pass is cancelled. Under
+`Handler` a client disconnect does not cancel the checks, because concurrent
+requests share one run.
 
 ## HTTP checks
 
@@ -166,7 +169,9 @@ returns the aggregate `Status` and the `[]StatusResult` in declaration order.
 status, results := heartbeat.CheckDependencies(ctx, dependencies)
 ```
 
-Unlike `Handler`, it does not panic on a bad descriptor. A descriptor that
-cannot be checked comes back as `Critical`. It also does not share one run
+Unlike `Handler`, it does not panic on a bad descriptor. A descriptor with no
+check and an empty, invalid or non-HTTP `Connection` comes back as `Critical`.
+A negative `Timeout` or `SlowThreshold` is not an error here: it is treated as
+the default. `CheckDependencies` also does not share one run
 between concurrent callers, so avoid calling it once per incoming probe.
 `Handler` collapses simultaneous requests into a single run of the checks.
