@@ -113,8 +113,9 @@ The e2e setup lives under `tests/`.
 
 - `tests/docker-compose.yaml` defines four services on one bridge network:
   `cassandra`, `rabbitmq`, `testapi` and `e2e_tests`. Each of the first three
-  has a health check, and `depends_on` with `service_healthy` makes each
-  service wait for the one before it.
+  has a health check. `cassandra` and `rabbitmq` have no `depends_on`, so they
+  start in parallel. `testapi` waits until both are healthy, and `e2e_tests`
+  waits until `testapi` is healthy (`depends_on` with `service_healthy`).
 - `tests/testApi/` is the test API. It serves the library's handler at
   `/health` and checks Cassandra and RabbitMQ. It takes `CASSANDRA_HOST` and
   `RABBITMQ_HOST` from the environment.
