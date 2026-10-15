@@ -53,7 +53,7 @@ Set `timeoutSeconds` larger than the slowest dependency `Timeout` you
 configured. Heartbeat waits for every check, and a check that hangs is only
 cut off at its own `Timeout` (10 seconds when you leave it unset). If the probe
 gives up first, the kubelet records a failure and never sees the `Critical`
-response that explains it. In the manifest above the dependencies use 2-second
+response that explains it. In the Go sample below the dependencies use 2-second
 timeouts, so 5 seconds leaves room for the slowest check plus the response.
 
 Set the dependency `Timeout` values explicitly. If you rely on the 10-second

@@ -15,7 +15,7 @@ README also says versions come from Git tags and gives
 
 Version 2.0.0 had three breaking changes: the module path, `Handler` returning
 an `http.Handler`, and the `utc_date_time` key. See
-[Migrating-from-v1](Migrating-from-v1) for the upgrade steps.
+[Migrating from v1](Migrating-from-v1) for the upgrade steps.
 
 ## The v2 module path
 

@@ -3,16 +3,15 @@
 Issues and pull requests are welcome in the
 [GitHub repository](https://github.com/twistingmercury/heartbeat). This page
 covers how to build and test the project and what runs on every pull request.
-For how releases are cut, see [Releasing-and-Versioning](Releasing-and-Versioning).
+For how releases are cut, see [Releasing and Versioning](Releasing-and-Versioning).
 For the code itself, see [Architecture](Architecture).
 
 ## Prerequisites
 
 - **Docker with the Compose plugin.** This is all `make build` needs. The
   build runs in containers, so no host Go toolchain is required.
-- **A Go toolchain, for host-side work.** The root module declares
-  `go 1.26.0` and `toolchain go1.27.2` in `go.mod`, and the build images use
-  Go 1.27.2.
+- **A Go toolchain, for host-side work.** See `go.mod`, `go.work`
+  and `build/Dockerfile` for the Go versions the project uses.
 - **The analysis tools, for `make analyze` and `make test`.** These run on the
   host and call `goimports`, `golangci-lint`, `govulncheck` and `gosec`, so
   those need to be on your `PATH`.
@@ -78,15 +77,18 @@ you add or change an action or image, pin it the same way.
 
 ## Dependabot
 
-`.github/dependabot.yml` runs weekly updates and groups them so one pull
-request covers each ecosystem:
+`.github/dependabot.yml` runs weekly updates and groups them as shown below:
 
 | Ecosystem | Directories |
 | --- | --- |
 | `github-actions` | `/` |
 | `docker` | `/build`, `/tests/testApi`, `/tests/e2e` |
 | `docker-compose` | `/tests`, `/example` |
-| `gomod` (minor and patch updates) | `/`, `/example`, `/tests/testApi`, `/tests/e2e` |
+| `gomod` | `/`, `/example`, `/tests/testApi`, `/tests/e2e` |
+
+Every ecosystem groups all of its updates into one pull request, except
+`gomod`, which groups only minor and patch updates. Major `gomod` updates
+arrive as separate pull requests.
 
 The comment at the top of the file says Dependabot updates the pinned digest
 and the tag beside it together.
@@ -101,7 +103,7 @@ services. The suite was split by area in commit `2c467f4`.
 | --- | --- |
 | `handler_test.go` | `Handler`: status codes, no-dependency case, fail-closed behavior, invalid descriptors, context cancellation, timeouts, panics, shared checks for concurrent requests, serving on `http.ServeMux`, and the `machine` and `name` fields |
 | `check_dependencies_test.go` | `CheckDependencies`: handler invocation, precedence of `CheckFunc` over the handler, and a race test |
-| `check_url_test.go` | HTTP checks: OK, warning and critical results, URL validation, 3xx and 4xx status codes, context cancellation, credential redaction, transport errors that do not expose addresses, redirects and connection reuse |
+| `check_url_test.go` | HTTP checks: OK, warning and critical results, URL validation, 3xx and 4xx status codes, context cancellation, URL password redaction, transport errors that do not expose addresses, redirects and connection reuse |
 | `custom_check_test.go` | Custom checks: `StatusHandlerFunc` timeouts and cancellation, panic values not being returned, `CheckFunc` cancellation on timeout, and recorded duration |
 | `status_test.go` | String, parse and unmarshal behavior of `Status`, plus `String` on `DependencyDescriptor`, `StatusResult` and `DependencyType` |
 | `helpers_test.go` | Shared test helpers (`testServer`, `serveHealth`, `waitForGoroutines`). It holds no tests |
@@ -130,7 +132,7 @@ concurrent requests, and the timestamp and machine hostname fields.
 
 ## Go workspace
 
-`go.work` (Go 1.27.2) joins four modules so they build together against the
+`go.work` joins four modules so they build together against the
 local source:
 
 | Module | Purpose |
@@ -142,4 +144,4 @@ local source:
 
 The `example` module has its own README and compose file. The test API
 registers the handler with Gin through `gin.WrapH`, which is the pattern the
-[Router-Integration](Router-Integration) page describes.
+[Router Integration](Router-Integration) page describes.

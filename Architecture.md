@@ -122,8 +122,8 @@ than `OK`, `Warning` or `Critical` as `Critical`.
 
 `checkURL` parses `Connection` again, because `CheckDependencies` can be
 called without `Handler`'s validation. A URL that fails to parse, or is not an
-absolute `http` or `https` URL, is reported as `Critical` with a message that
-does not repeat the URL. Zero `Timeout` and `SlowThreshold` fall back to their
+absolute `http` or `https` URL, is reported as `Critical` with a message
+that may quote the malformed part of the `Connection` value. Zero `Timeout` and `SlowThreshold` fall back to their
 defaults of 10 and 3 seconds.
 
 The request is a `GET` bound to a context with the check's timeout. All HTTP

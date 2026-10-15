@@ -2,9 +2,9 @@
 
 A dependency is anything your service needs in order to be considered healthy.
 You describe each one with a `heartbeat.DependencyDescriptor` and pass the
-descriptors to `heartbeat.Handler`. Every check runs on each health request,
-all of them concurrently, and the results come back in the order you declared
-them.
+descriptors to `heartbeat.Handler`. The checks run on a health request, all of
+them concurrently, unless an overlapping request's run is already in flight.
+The results come back in the order you declared them.
 
 ## The descriptor
 
@@ -157,8 +157,9 @@ surfaced as soon as the service starts. These cases panic:
   `http` or `https`.
 - A negative `Timeout` or `SlowThreshold`.
 
-The panic message names the descriptor by position and `Name`. Parse errors never
-include the URL, because it may carry credentials.
+The panic message names the descriptor by its zero-based index and `Name`. If
+the `Connection` value fails to parse, the message may quote the malformed part
+of it, so don't put secrets in `Connection` strings that might fail to parse.
 
 ## Building your own response
 

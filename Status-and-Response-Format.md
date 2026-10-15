@@ -70,7 +70,7 @@ a `heartbeat.StatusResult`.
 | `name` | `Name` | The descriptor's `Name`. Omitted when empty. |
 | `resource` | `Resource` | The URL for HTTP checks, or what the check set. Falls back to the descriptor's `Name`. |
 | `request_duration_ms` | `RequestDuration` | Time the check took, in milliseconds. |
-| `http_status_code` | `StatusCode` | The dependency's HTTP status code. `0` for custom checks, and for HTTP checks that got no response. |
+| `http_status_code` | `StatusCode` | The dependency's HTTP status code. Whatever the check sets, `0` by default and for HTTP checks that got no response. |
 | `message` | `Message` | Short explanation. Omitted when empty. |
 
 ### Example of a failing response
@@ -106,10 +106,12 @@ A `503` where the database check failed and the API answered slowly:
 }
 ```
 
-## What the response never contains
+## What the response keeps out
 
-- **URL credentials.** The `resource` for an HTTP check is the URL with the
-  password masked, and URL parse errors do not repeat the URL.
+- **URL passwords.** The `resource` for an HTTP check is the URL with the
+  password masked. The username is kept. A URL parse error message may quote
+  the malformed part of the `Connection` value, so don't put secrets in
+  `Connection` strings that might fail to parse.
 - **Panic values.** A check that panics is reported `Critical` with the message
   `panic in custom handler`. The value itself is logged with `log/slog`.
 
@@ -126,8 +128,8 @@ of them.
 
 If the caller disconnects or its context ends before the checks finish,
 `Handler` answers `503` with no body, and no JSON is written. The checks
-themselves keep running to completion for any other request waiting on the
-same run, each bounded by its own timeout.
+themselves keep running to completion whether or not anyone is still waiting
+on the run, each bounded by its own timeout.
 
 Concurrent requests share one run of the checks, so a burst of probes calls
 each dependency once rather than once per request. See

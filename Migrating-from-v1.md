@@ -55,7 +55,7 @@ from consumers' builds.
 The new key matches the other snake_case keys. Anything that reads the old
 key, such as a monitoring query, a dashboard, or a struct you decode the
 response into, now finds nothing. Update it to the new key. The old key is
-not emitted alongside the new one, and the match is exact, so a decoder
+not emitted alongside the new one, and the names differ by more than case, so a decoder
 that tags a field `utc_DateTime` will leave it at its zero value. See
 [Status and Response Format](Status-and-Response-Format) for the full body.
 
@@ -93,7 +93,7 @@ The 1.2.0 entry also lists these changes:
 - **`CheckFunc` and `SlowThreshold` are new.** `CheckFunc` is the
   context-aware custom check. `SlowThreshold` tunes when a successful HTTP
   check becomes `Warning`.
-- **Redaction.** HTTP results redact URL credentials in `resource`, and
+- **Redaction.** HTTP results mask URL passwords in `resource`, and
   `DependencyDescriptor.String` redacts `connection`. Panic values from custom
   checks are logged instead of returned. Transport errors no longer echo
   internal addresses, but a failed request's message can still name the host
@@ -102,14 +102,12 @@ The 1.2.0 entry also lists these changes:
   cancellation, not as a timeout.
 - **`request_duration_ms` for custom checks.** Custom checks now report it.
   A check that leaves it at zero gets the measured time.
-- **`CheckDependencies`.** It was exported in 1.0.1, removed in 1.1.0, and is
-  exported again and documented as of 1.2.0. Per the CHANGELOG, the
-  earlier 1.1.0 removal note was incorrect; on 1.2.0 and later you can call it.
+- **`CheckDependencies`.** It is exported and documented as of 1.2.0, so on 1.2.0
+  and later you can call it.
   See [Building your own response](Dependency-Checks#building-your-own-response).
 
 Versions 1.1.1 and 1.1.2 changed only build tooling and dependency
-versions, so they add nothing you need to act on. Version 1.0.1 added
-`CheckDependencies` (above) and changed how releases are published. The
+versions, so they add nothing you need to act on. Version 1.0.1 changed how releases are published. The
 1.1.0 entry also bumped Gin to 1.12.0 within v1, which no longer applies
 on v2.
 
@@ -123,7 +121,7 @@ on v2.
 4. If you came from 1.0 or 1.1, review the 1.2.0 table above, then replace
    `HandlerFunc` with `CheckFunc`.
 5. Start the service once. A panic from `Handler` names the offending
-   descriptor by position and `Name`.
+   descriptor by its zero-based index and `Name`.
 
 If something still looks wrong after upgrading, see
 [FAQ and Troubleshooting](FAQ-and-Troubleshooting).

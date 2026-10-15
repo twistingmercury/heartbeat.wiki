@@ -17,8 +17,10 @@ are:
   `http` or `https`.
 - A negative `Timeout` or `SlowThreshold`.
 
-The message names the descriptor by position and `Name`, for example
-`heartbeat: dependency 1 ("Billing API"): ...`, and never repeats the URL. A
+The message names the descriptor by its zero-based index and `Name`, for
+example `heartbeat: dependency 0 ("Billing API"): ...`. If the `Connection`
+value fails to parse, the message may quote the malformed part of it, so don't
+put secrets in `Connection` strings that might fail to parse. A
 zero `Timeout` or `SlowThreshold` is fine; it means the default. See
 [Descriptors that panic at startup](Dependency-Checks#descriptors-that-panic-at-startup).
 This arrived in 1.2.0; see [Migrating from v1](Migrating-from-v1).
@@ -127,16 +129,17 @@ renamed it to `utc_date_time`, and the Go field `UtcDateTime` to
 `UTCDateTime`. The old key is not emitted. See
 [Migrating from v1](Migrating-from-v1#3-the-timestamp-key-and-field-are-renamed).
 
-### Why don't URL credentials appear in responses?
+### Why don't URL passwords appear in responses?
 
-They are redacted on purpose. The `resource` for an HTTP check shows the URL
-with its password masked, `DependencyDescriptor.String` redacts `connection`,
-and URL parse errors do not repeat the URL (1.2.0). Hosts are not hidden,
-though: the URL's host appears in `resource`, and a failed request's message
+They are masked on purpose. The `resource` for an HTTP check shows the URL
+with its password masked, `DependencyDescriptor.String` redacts `connection`.
+The username is kept, and a URL parse error message may quote the malformed
+part of the `Connection` value, so don't put secrets in `Connection` strings
+that might fail to parse. Hosts are not hidden, either: the URL's host appears in `resource`, and a failed request's message
 can name the host it contacted, for example `dial: lookup <host>: no such
 host`. Do not put secrets in hostnames, and keep them out of messages from
 your own checks, which are returned as written. See
-[What the response never contains](Status-and-Response-Format#what-the-response-never-contains).
+[What the response keeps out](Status-and-Response-Format#what-the-response-keeps-out).
 
 ## Kubernetes
 
