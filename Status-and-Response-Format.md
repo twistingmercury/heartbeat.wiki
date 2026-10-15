@@ -110,11 +110,14 @@ A `503` where the database check failed and the API answered slowly:
 
 - **URL credentials.** The `resource` for an HTTP check is the URL with the
   password masked, and URL parse errors do not repeat the URL.
-- **Transport addresses.** Failed HTTP requests report a short reason such as a
-  timeout, a DNS failure or the failed operation, not the address from the
-  underlying error.
 - **Panic values.** A check that panics is reported `Critical` with the message
   `panic in custom handler`. The value itself is logged with `log/slog`.
+
+Hosts are not hidden. The `resource` for an HTTP check shows the URL's host,
+and a failed request's `message` gives a short reason such as a timeout or the
+failed operation, together with the underlying error text. That text can name
+the host being contacted, for example `dial: lookup <host>: no such host`.
+Don't put secrets in hostnames.
 
 Messages you write in your own `CheckFunc` are returned as is. Keep secrets out
 of them.

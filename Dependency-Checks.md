@@ -58,8 +58,9 @@ it cannot follow.
 
 The result records the status code in `http_status_code`, the round-trip time in
 `request_duration_ms`, and a short `message`. The `resource` field holds the
-URL with any password masked, and error messages never include transport
-addresses, so a failure will not leak internal hosts into the response.
+URL with any password masked. When a request fails, the message gives a short
+reason such as a timeout or the failed operation, and the underlying error text
+can still name the host being contacted. Don't put secrets in hostnames.
 
 ```go
 heartbeat.DependencyDescriptor{

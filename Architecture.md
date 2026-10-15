@@ -145,7 +145,9 @@ Redaction happens in two places:
   that got no response. It reports cancellation of the run's context, then a
   timeout. For a `*net.OpError` it keeps only the operation and the inner
   error, dropping the local and remote addresses the outer error carries. The
-  inner error can still name the host, for example in a failed DNS lookup.
+  inner error can still name the host, for example
+  `dial: lookup <host>: no such host` for a failed DNS lookup, so hostnames
+  should not hold secrets.
 
 ## Result order and aggregation
 
@@ -182,8 +184,9 @@ See [Status and Response Format](Status-and-Response-Format).
 `Connection`, an invalid or non-HTTP URL, or a negative duration. Its
 documentation states the reason: configuration mistakes surface at startup
 instead of as a permanent `Critical` status. `CheckDependencies` does not
-validate in advance and reports such descriptors as `Critical` when it runs
-them. See [Dependency Checks](Dependency-Checks#descriptors-that-panic-at-startup).
+validate in advance. It reports a descriptor with no check and an empty,
+invalid or non-HTTP `Connection` as `Critical`, and treats a negative
+`Timeout` or `SlowThreshold` as the default. See [Dependency Checks](Dependency-Checks#descriptors-that-panic-at-startup).
 
 ### `CheckFunc` over `HandlerFunc`
 
