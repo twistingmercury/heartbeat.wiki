@@ -19,9 +19,11 @@ are:
 
 The message names the descriptor by its zero-based index and `Name`, for
 example `heartbeat: dependency 0 ("Billing API"): ...`. If the `Connection`
-value fails to parse, the message may quote the malformed part of it, so don't
-put secrets in `Connection` strings that might fail to parse. A
-zero `Timeout` or `SlowThreshold` is fine; it means the default. See
+value is rejected, the text after the colon is one of `invalid URL`,
+`unsupported URL scheme (only http/https allowed)` or
+`invalid URL: missing host`. None of them contains any part of the
+`Connection` value (since 2.0.1). A zero `Timeout` or `SlowThreshold` is fine;
+it means the default. See
 [Descriptors that panic at startup](Dependency-Checks#descriptors-that-panic-at-startup).
 This arrived in 1.2.0; see [Migrating from v1](Migrating-from-v1).
 
@@ -133,9 +135,9 @@ renamed it to `utc_date_time`, and the Go field `UtcDateTime` to
 
 They are masked on purpose. The `resource` for an HTTP check shows the URL
 with its password masked, `DependencyDescriptor.String` redacts `connection`.
-The username is kept, and a URL parse error message may quote the malformed
-part of the `Connection` value, so don't put secrets in `Connection` strings
-that might fail to parse. Hosts are not hidden, either: the URL's host appears in `resource`, and a failed request's message
+Only the password is masked, so the username is kept. URL parse errors do not
+contain any part of the `Connection` value (since 2.0.1). Hosts are not hidden,
+either: the URL's host appears in `resource`, and a failed request's message
 can name the host it contacted, for example `dial: lookup <host>: no such
 host`. Do not put secrets in hostnames, and keep them out of messages from
 your own checks, which are returned as written. See

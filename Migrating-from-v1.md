@@ -59,6 +59,17 @@ not emitted alongside the new one, and the names differ by more than case, so a 
 that tags a field `utc_DateTime` will leave it at its zero value. See
 [Status and Response Format](Status-and-Response-Format) for the full body.
 
+## Fixed in 2.0.1
+
+Version 2.0.1 is a security fix with no API change. Parse errors for
+dependency URLs no longer echo any part of the URL. Before, they could expose
+a password fragment or a username in the startup panic text and in a result
+`message`. The messages are now fixed strings (`invalid URL`,
+`unsupported URL scheme (only http/https allowed)` and
+`invalid URL: missing host`). If you are on 2.0.0 or earlier, upgrading to
+2.0.1 or later gets the fix. Only the URL password is masked in `resource` and
+`connection`, and a failed request's text can still name the host.
+
 ## What did not change
 
 The 2.0.0 entry lists status codes and `Content-Type` as unchanged, and

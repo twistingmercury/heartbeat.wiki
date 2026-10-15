@@ -38,9 +38,9 @@ used in the file include `Added`, `Changed`, `Deprecated`, `Fixed`, `Improved`,
 `Removed` and `Security`. Breaking changes are marked with a bold
 **Breaking:** prefix on the entry.
 
-Work that has not shipped goes under a `## [Unreleased]` heading. The commit
-that cut v2.0.0 shows how it is promoted: it changed that heading to
-`## [2.0.0] - 2026-10-15` and touched nothing else.
+Work that has not shipped goes under a `## [Unreleased]` heading. The commits
+that cut v2.0.0 and v2.0.1 show how it is promoted: each renamed that heading
+to the dated version heading (`## [2.0.1] - 2026-10-15` for v2.0.1).
 
 ## What the history shows about cutting a release
 
@@ -53,34 +53,58 @@ For v2.0.0, `git log` shows:
 - Both exist on the `origin` remote. The Dependabot merges that followed came
   after the tag.
 
+### How v2.0.1 was cut
+
+For v2.0.1, `git log` and the tag show:
+
+- A commit titled "Release v2.0.1" that renamed the `[Unreleased]` heading in
+  `CHANGELOG.md` to `[2.0.1] - 2026-10-15` and changed the version line in
+  `README.md` from v2.0.0 to v2.0.1. It is on the pull request branch, as the
+  second parent of the merge commit.
+- Pull request #20 merged with a merge commit (c4fc517).
+- The tag `v2.0.1` points at that merge commit. It is annotated, its message
+  is `v2.0.1`, and it carries an SSH signature that `git tag -v` reports as
+  good.
+- A GitHub release titled "v2.0.1: Stop echoing dependency URLs in parse
+  errors" is published for the tag.
+
+This is a record of what was done, not a required procedure. The release
+commit reached `main` through the pull request, not by a direct push.
+
+### Tags in general
+
 The tags are named `vX.Y.Z`, except `0.9.2`, which has no `v` prefix. Of the
-tags, `v0.9.0`, `v1.1.0` and `v1.2.0` are lightweight rather than annotated.
+tags, `v0.9.0`, `v1.1.0` and `v1.2.0` are lightweight rather than annotated;
+`v2.0.0` and `v2.0.1` are annotated and SSH-signed.
 Earlier releases were not cut the same way each time. For example, `v1.2.0`
 points at a merge commit (pull request #15) that followed a commit titled
 "Bring docs in line with the code and prepare 1.2.0".
 
-From this, the pattern for a release is:
+From the two most recent releases, the pattern is:
 
-1. Move the `[Unreleased]` entries in `CHANGELOG.md` under a dated version
+1. Rename the `[Unreleased]` heading in `CHANGELOG.md` to a dated version
    heading.
-2. Commit that change as "Release vX.Y.Z".
-3. Tag the commit `vX.Y.Z`.
+2. Commit that change as "Release vX.Y.Z". For v2.0.1 this included the
+   README version line and went through a pull request.
+3. Tag the commit `vX.Y.Z`. For v2.0.1 the tag is on the merge commit.
+4. Publish a GitHub release for the tag. Releases exist for v2.0.0 and v2.0.1,
+   titled `vX.Y.Z: <summary>`.
 
-Steps 1 to 3 are inferred from the v2.0.0 history. The repository has no
-document that lists them.
+The steps above are inferred from history. The repository has no document
+that lists them.
 
 ## Gaps
 
 These parts of the process are not recorded anywhere in the repository:
 
 - The commands used to create and push the tag, including whether the SSH
-  signature is expected for every release.
+  signature is expected for every release. Both recent tags have one.
 - Whether `make build` or CI must pass before tagging. CI runs on pushes and
   pull requests to `main`, but no file ties it to a release.
 - How the choice of major, minor or patch is made beyond the Semantic
   Versioning statement in the CHANGELOG.
-- Any publishing step. The CHANGELOG and workflows do not mention GitHub
-  releases.
+- Whether a GitHub release is expected for every tag. They exist for v2.0.0
+  and v2.0.1; the CHANGELOG and workflows do not mention GitHub releases.
 
 If you maintain the project and want this page to say more, record those
 steps in the repository first and then update this page.

@@ -122,8 +122,12 @@ than `OK`, `Warning` or `Critical` as `Critical`.
 
 `checkURL` parses `Connection` again, because `CheckDependencies` can be
 called without `Handler`'s validation. A URL that fails to parse, or is not an
-absolute `http` or `https` URL, is reported as `Critical` with a message
-that may quote the malformed part of the `Connection` value. Zero `Timeout` and `SlowThreshold` fall back to their
+absolute `http` or `https` URL, is reported as `Critical` with one of three fixed
+messages: `invalid URL`,
+`unsupported URL scheme (only http/https allowed)` or
+`invalid URL: missing host`. Since 2.0.1 they contain no part of the
+`Connection` value; before that, a parse error could expose a password
+fragment or a username. Zero `Timeout` and `SlowThreshold` fall back to their
 defaults of 10 and 3 seconds.
 
 The request is a `GET` bound to a context with the check's timeout. All HTTP

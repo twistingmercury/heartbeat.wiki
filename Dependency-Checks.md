@@ -158,8 +158,15 @@ surfaced as soon as the service starts. These cases panic:
 - A negative `Timeout` or `SlowThreshold`.
 
 The panic message names the descriptor by its zero-based index and `Name`. If
-the `Connection` value fails to parse, the message may quote the malformed part
-of it, so don't put secrets in `Connection` strings that might fail to parse.
+the `Connection` value is rejected, the text after the colon is one of three
+fixed strings that contain no part of the `Connection` value (since 2.0.1):
+
+- `invalid URL`
+- `unsupported URL scheme (only http/https allowed)`
+- `invalid URL: missing host`
+
+For example, `heartbeat: dependency 0 ("Billing API"): invalid URL`. The
+`Name` you chose is still part of the message.
 
 ## Building your own response
 

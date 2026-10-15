@@ -6,7 +6,7 @@ then returns one aggregate health response suitable for Kubernetes readiness
 and liveness probes. Because it is a plain `http.Handler`, it works with
 `net/http`, Gin, chi, Echo or any other router.
 
-This wiki is written for **v2.0.0**.
+This wiki is written for **v2.0.1**.
 
 - [Repository and README](https://github.com/twistingmercury/heartbeat)
 - [API reference on

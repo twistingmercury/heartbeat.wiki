@@ -109,9 +109,9 @@ A `503` where the database check failed and the API answered slowly:
 ## What the response keeps out
 
 - **URL passwords.** The `resource` for an HTTP check is the URL with the
-  password masked. The username is kept. A URL parse error message may quote
-  the malformed part of the `Connection` value, so don't put secrets in
-  `Connection` strings that might fail to parse.
+  password masked. Only the password is masked, so the username is kept.
+  URL parse errors, in the startup panic text and in a result `message`, are
+  fixed strings that contain no part of the `Connection` value (since 2.0.1).
 - **Panic values.** A check that panics is reported `Critical` with the message
   `panic in custom handler`. The value itself is logged with `log/slog`.
 

@@ -1,7 +1,7 @@
 # Getting Started
 
 This page takes you from an empty module to a running health endpoint. It
-targets heartbeat **v2.0.0**.
+targets heartbeat **v2.0.1**.
 
 ## Install
 
